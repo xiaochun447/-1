@@ -1,0 +1,1171 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>韩晓春 | Java全栈开发自我介绍</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+    canvas {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+    #mainCanvas { z-index: 1; } 
+    #textCanvas { z-index: 999; }
+    
+    /* 加载提示 */
+    #loading {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 16px;
+        pointer-events: none;
+        transition: opacity 0.5s;
+        z-index: 2000;
+    }
+
+    /* === 第二页：个人简介容器 === */
+    #page2 {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: radial-gradient(circle at center, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        z-index: 3000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1.5s ease-in-out;
+        flex-direction: column;
+    }
+
+    #page2.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 30px 25px; /* 稍微减小内边距 */
+        max-width: 500px; /* 减小最大宽度，适应手机 */
+        width: 90%; /* 确保小屏幕有边距 */
+        text-align: center;
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+        transform: translateY(30px);
+        transition: transform 1s ease-out;
+        color: #fff;
+        margin: 20px;
+        /* 关键修改：限制高度并允许内部滚动 */
+        max-height: 85vh; 
+        overflow-y: auto; 
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* 自定义滚动条样式，使其不明显 */
+    .card::-webkit-scrollbar {
+        width: 6px;
+    }
+    .card::-webkit-scrollbar-track {
+        background: rgba(255,255,255,0.05);
+        border-radius: 3px;
+    }
+    .card::-webkit-scrollbar-thumb {
+        background: rgba(0, 198, 255, 0.5);
+        border-radius: 3px;
+    }
+
+    #page2.active .card {
+        transform: translateY(0);
+    }
+
+    .card h1 {
+        font-size: 26px; /* 稍微缩小标题 */
+        margin-bottom: 8px;
+        background: linear-gradient(to right, #00c6ff, #0072ff);
+        -webkit-background-clip: text;
+        color: transparent;
+        text-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+        flex-shrink: 0; /* 防止标题被压缩 */
+    }
+
+    .card .subtitle {
+        font-size: 16px;
+        color: #00d2ff;
+        margin-bottom: 15px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        flex-shrink: 0;
+    }
+
+    .tech-tags {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 15px;
+        flex-shrink: 0;
+    }
+
+    .tag {
+        background: rgba(0, 255, 255, 0.1);
+        border: 1px solid #00c6ff;
+        color: #00c6ff;
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-size: 12px;
+    }
+
+    .quote {
+        text-align: center; 
+        font-style: italic; 
+        color: #00d2ff; 
+        margin: 10px 0; 
+        font-size: 15px;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+
+    .card p {
+        font-size: 14px; /* 缩小正文字号 */
+        line-height: 1.6; /* 减小行高 */
+        color: #e0e0e0;
+        margin-bottom: 15px;
+        text-align: left;
+        text-indent: 1em; /* 减小缩进 */
+        margin-top: 0;
+    }
+
+    .signature {
+        text-align: right;
+        font-style: italic;
+        color: #aaa;
+        margin-top: 10px;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
+
+    .btn-next {
+        margin-top: 15px;
+        padding: 10px 35px;
+        background: linear-gradient(45deg, #00c6ff, #0072ff);
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(0, 114, 255, 0.4);
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-weight: bold;
+        flex-shrink: 0; /* 确保按钮不被压缩 */
+        width: 100%;
+        max-width: 200px;
+    }
+
+    .btn-next:active {
+        transform: scale(0.95);
+    }
+
+    /* === 第三页：技术栈互动页 === */
+    #page3 {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: linear-gradient(to bottom, #f5f7fa, #c3cfe2);
+        z-index: 4000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1s ease-in-out;
+        overflow: hidden;
+    }
+
+    #page3.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .bg-code {
+        position: absolute;
+        color: rgba(0, 0, 0, 0.05);
+        font-family: monospace;
+        font-size: 20px;
+        animation: floatUp linear infinite;
+        bottom: -50px;
+        user-select: none;
+        pointer-events: none;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+        20% { opacity: 0.5; }
+        100% { transform: translateY(-100vh) rotate(10deg); opacity: 0; }
+    }
+
+    .cute-character {
+        position: relative;
+        width: 160px; /* 稍微缩小角色 */
+        height: 160px;
+        margin-bottom: 15px;
+        animation: bounceSoft 3s infinite ease-in-out;
+        filter: drop-shadow(0 10px 15px rgba(0, 114, 255, 0.3));
+        transition: transform 0.3s;
+    }
+    
+    .cute-character:active {
+        transform: scale(0.95);
+    }
+
+    @keyframes bounceSoft {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-15px); }
+    }
+
+    .invite-text {
+        font-size: 20px;
+        color: #2c3e50;
+        font-weight: 800;
+        margin-bottom: 30px;
+        text-align: center;
+        padding: 0 20px;
+        text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        letter-spacing: 1px;
+        line-height: 1.4;
+    }
+
+    .btn-group {
+        position: relative;
+        width: 300px;
+        height: 70px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .btn-option {
+        padding: 12px 40px;
+        border: none;
+        border-radius: 50px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: absolute;
+        white-space: nowrap;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        outline: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-yes {
+        background: linear-gradient(45deg, #00c6ff, #0072ff);
+        color: #fff;
+        left: 50%;
+        transform: translateX(-150px);
+        z-index: 20;
+        border: 2px solid #fff;
+    }
+    
+    .btn-yes:active {
+        transform: translateX(-150px) scale(0.95);
+    }
+
+    .btn-no {
+        background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+        color: #fff;
+        left: 50%;
+        transform: translateX(75px);
+        z-index: 20;
+        border: 2px solid #fff;
+    }
+
+    /* 成功后的全屏特效 */
+    #success-overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(5px);
+        z-index: 5000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s;
+    }
+    #success-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    #success-overlay h2 {
+        font-size: 32px;
+        background: linear-gradient(to right, #00c6ff, #0072ff);
+        -webkit-background-clip: text;
+        color: transparent;
+        margin-bottom: 15px;
+        animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        text-align: center;
+        padding: 0 20px;
+    }
+    #success-overlay p {
+        font-size: 16px;
+        color: #555;
+        margin-bottom: 25px;
+        text-align: center;
+        padding: 0 20px;
+    }
+    
+    .btn-reveal {
+        margin-top: 20px;
+        padding: 12px 35px;
+        background: linear-gradient(45deg, #11998e, #38ef7d);
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-weight: bold;
+        animation: pulse 2s infinite;
+    }
+    
+    .btn-reveal:active {
+        transform: scale(0.95);
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    @keyframes popIn {
+        from { transform: scale(0.5); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    #click-hint {
+        position: absolute;
+        bottom: 30px;
+        width: 100%;
+        text-align: center;
+        color: rgba(255,255,255,0.5);
+        font-size: 14px;
+        z-index: 2000;
+        animation: fadeHint 2s infinite;
+        pointer-events: none;
+    }
+    @keyframes fadeHint {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 0.8; }
+    }
+
+    /* === 第五页：代码雨爱心 === */
+    #page5 {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: #000;
+        z-index: 7000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 2s ease-in-out;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    #page5.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    #heartCanvas {
+        z-index: 1;
+    }
+    #center-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #00ff00;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 24px; /* 稍微缩小以适应手机 */
+        font-weight: bold;
+        z-index: 2;
+        pointer-events: none;
+        text-shadow: 0 0 10px rgba(0, 255, 0, 0.8);
+        display: none;
+        text-align: center;
+        white-space: nowrap;
+        padding: 0 10px;
+    }
+</style>
+</head>
+<body>
+
+<div id="loading">正在初始化开发环境...</div>
+<div id="click-hint">点击屏幕或等待烟花结束查看简历 ✨</div>
+
+<!-- 第一页画布 -->
+<canvas id="mainCanvas"></canvas>
+<canvas id="textCanvas"></canvas>
+
+<!-- 第二页：个人简介 (已优化长度) -->
+<div id="page2">
+    <div class="card">
+        <h1>你好，我是韩晓春 👋</h1>
+        <div class="subtitle">北大青鸟 · Java全栈开发学员</div>
+        
+        <div class="tech-tags">
+            <span class="tag">Java</span>
+            <span class="tag">Spring Boot</span>
+            <span class="tag">Vue.js</span>
+            <span class="tag">MySQL</span>
+            <span class="tag">Redis</span>
+        </div>
+
+        <div class="quote">
+            “你我皆是黑马，誓要踏平坎坷成大道！”
+        </div>
+
+        <p>
+            从水利技校到全栈工程师，感恩恩师点亮前路：<br>
+            难忘<b>常老师</b>的细心呵护，筑牢根基；<br>
+            感谢<b>葛老师</b>授我PS设计，赋予代码美感；<br>
+            怀念与<b>宋老师</b>谈笑风生，枯燥变乐趣；<br>
+            铭记<b>周老师</b>Python引导，拓宽视野；<br>
+            感激<b>政治老师</b>教会做人，扎根于心。<br>
+            还有包容我无知的<b>五笔老师</b>，以及<b>网络布线比赛</b>中挥洒的汗水，皆是我宝贵财富。
+        </p>
+        
+        <p style="text-align: center; font-size: 13px; color: #aaa;">
+            如今在北大青鸟，我将带着这份感恩，用代码编织未来，不负韶华！
+        </p>
+
+        <div class="signature">—— 随时准备迎接挑战</div>
+        
+        <button class="btn-next" onclick="goToPage3()">🚀 查看技术栈</button>
+    </div>
+</div>
+
+<!-- 第三页：互动邀请 -->
+<div id="page3">
+    <div id="code-container"></div>
+    <div class="cute-character">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="70" fill="#fff" stroke="#0072ff" stroke-width="3"/>
+            <path d="M 40 80 Q 100 20 160 80 L 160 60 Q 100 0 40 60 Z" fill="#333"/>
+            <circle cx="75" cy="95" r="15" fill="none" stroke="#333" stroke-width="3"/>
+            <circle cx="125" cy="95" r="15" fill="none" stroke="#333" stroke-width="3"/>
+            <line x1="90" y1="95" x2="110" y2="95" stroke="#333" stroke-width="3"/>
+            <circle cx="78" cy="90" r="4" fill="#fff"/>
+            <circle cx="128" cy="90" r="4" fill="#fff"/>
+            <path id="mouth" d="M 85 120 Q 100 130 115 120" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <rect x="60" y="140" width="80" height="50" rx="5" fill="#eee" stroke="#333" stroke-width="2"/>
+            <rect x="65" y="145" width="70" height="40" fill="#000"/>
+            <rect x="70" y="150" width="20" height="4" fill="#0f0"/>
+            <rect x="70" y="158" width="30" height="4" fill="#0f0"/>
+            <rect x="70" y="166" width="15" height="4" fill="#0f0"/>
+        </svg>
+    </div>
+    <div class="invite-text">韩晓春向你发送了一份<br>“全栈开发工程师简历” 💼</div>
+    <div class="btn-group">
+        <button class="btn-option btn-yes" id="btnYes" onclick="acceptInvite()">接收简历</button>
+        <button class="btn-option btn-no" id="btnNo" ontouchstart="makeSad()" ontouchend="makeHappy()" onmouseover="makeSad()" onmouseout="makeHappy()" onclick="moveButton()">再想想</button>
+    </div>
+</div>
+
+<!-- 成功过渡层 -->
+<div id="success-overlay">
+    <h2>🎉 感谢查阅！ 🎉</h2>
+    <p>期待与您携手共创优秀项目！<br>联系方式：请在GitHub主页留言。</p>
+    <div style="font-size: 50px; animation: bounceSoft 1s infinite;">💻</div>
+    <button class="btn-reveal" onclick="goToPage5()">✨ 点击查看核心代码 ✨</button>
+</div>
+
+<!-- 第五页：代码雨爱心 -->
+<div id="page5">
+    <canvas id="heartCanvas"></canvas>
+    <div id="center-text">System.out.println("Hello World");</div>
+</div>
+
+<script>
+/**
+ * 全局控制变量
+ */
+let showPage2Triggered = false;
+let showPage3Triggered = false;
+let showPage5Triggered = false;
+
+function goToPage2() {
+    if (showPage2Triggered) return;
+    showPage2Triggered = true;
+    document.getElementById('click-hint').style.display = 'none';
+    const page2 = document.getElementById('page2');
+    page2.classList.add('active');
+    createBackgroundStars();
+}
+
+function goToPage3() {
+    if (showPage3Triggered) return;
+    showPage3Triggered = true;
+    document.getElementById('page2').style.opacity = '0';
+    document.getElementById('page2').style.pointerEvents = 'none';
+    const page3 = document.getElementById('page3');
+    page3.classList.add('active');
+    startCodeRain();
+    showPage2Triggered = true; 
+}
+
+// 监听点击事件
+document.body.addEventListener('click', (e) => {
+    if(e.target.tagName === 'BUTTON') return;
+    if (!showPage2Triggered) {
+        goToPage2();
+    }
+});
+
+function createBackgroundStars() {
+    const page2 = document.getElementById('page2');
+    for(let i=0; i<50; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 3 + 1;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.backgroundColor = '#00c6ff';
+        star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+        star.style.animationDelay = `${Math.random() * 2}s`;
+        page2.appendChild(star);
+    }
+}
+
+// === 第三页逻辑 ===
+function makeSad() {
+    const mouth = document.getElementById('mouth');
+    mouth.setAttribute('d', 'M 90 130 Q 100 120 110 130');
+    let sweat = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    sweat.setAttribute("d", "M140,80 Q145,90 140,95 Q135,90 140,80 Z");
+    sweat.setAttribute("fill", "#add8e6");
+    sweat.setAttribute("opacity", "0.8");
+    sweat.setAttribute("id", "sweat");
+    document.querySelector('svg').appendChild(sweat);
+}
+
+function makeHappy() {
+    const mouth = document.getElementById('mouth');
+    mouth.setAttribute('d', 'M 85 120 Q 100 130 115 120');
+    const el = document.getElementById('sweat');
+    if(el) el.remove();
+}
+
+function startCodeRain() {
+    const container = document.getElementById('code-container');
+    const codes = ["Java", "Spring", "Vue", "SQL", "Git", "HTML", "CSS", "JS", "API", "Bug", "Fix"];
+    setInterval(() => {
+        const code = document.createElement('div');
+        code.className = 'bg-code';
+        code.innerText = codes[Math.floor(Math.random() * codes.length)];
+        code.style.left = Math.random() * 100 + 'vw';
+        code.style.fontSize = (Math.random() * 20 + 14) + 'px';
+        code.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        code.style.color = `rgba(0, ${Math.floor(Math.random()*100 + 100)}, ${Math.floor(Math.random()*100 + 100)}, 0.4)`;
+        container.appendChild(code);
+        setTimeout(() => { code.remove(); }, 6000);
+    }, 200);
+}
+
+const btnNo = document.getElementById('btnNo');
+const btnYes = document.getElementById('btnYes');
+
+function moveButton() {
+    const btnRect = btnNo.getBoundingClientRect();
+    const maxX = window.innerWidth - btnRect.width - 40;
+    const maxY = window.innerHeight - btnRect.height - 40;
+    let newX = Math.random() * (maxX - 20) + 20;
+    let newY = Math.random() * (maxY - 20) + 20;
+    btnNo.style.position = 'fixed';
+    btnNo.style.left = newX + 'px';
+    btnNo.style.top = newY + 'px';
+    btnNo.style.transform = 'none';
+    const texts = ["再考虑下?", "别犹豫啦", "手速太慢", "Bug都比你快", "必须接收!"];
+    if(Math.random() > 0.6) {
+        btnNo.innerText = texts[Math.floor(Math.random() * texts.length)];
+        btnNo.style.background = `linear-gradient(45deg, #${Math.floor(Math.random()*16777215).toString(16)}, #${Math.floor(Math.random()*16777215).toString(16)})`;
+    }
+    makeSad();
+    setTimeout(makeHappy, 1000);
+}
+
+function acceptInvite() {
+    makeHappy();
+    const overlay = document.getElementById('success-overlay');
+    overlay.classList.add('show');
+}
+
+function goToPage5() {
+    if(showPage5Triggered) return;
+    showPage5Triggered = true;
+    
+    document.getElementById('page3').style.opacity = '0';
+    document.getElementById('success-overlay').style.opacity = '0';
+    
+    const page5 = document.getElementById('page5');
+    page5.classList.add('active');
+    document.getElementById('center-text').style.display = 'block';
+    
+    resizeHeartCanvas();
+    startHeartAnimation();
+}
+
+/**
+ * 第一部分：3D 烟花引擎
+ */
+var pi = Math.PI;
+var ctx, canvas, cx, cy;
+var playerZ = -25;
+var playerX = playerY = playerVX = playerVY = playerVZ = pitch = yaw = pitchV = yawV = 0;
+var scale = 400;
+var seedTimer = 0; seedInterval = 8, seedLife = 80; gravity = .03;
+var seeds = [];
+var sparks = [];
+var frames = 0;
+var sparkPics = [];
+
+function initVars() {
+    canvas = document.getElementById("mainCanvas");
+    ctx = canvas.getContext("2d");
+    resizeCanvas();
+    generateSparkImages();
+    initAudio();
+    document.getElementById('loading').style.opacity = 0;
+    setTimeout(() => { if(!showPage2Triggered) goToPage2(); }, 12000); 
+}
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    cx = canvas.width / 2;
+    cy = canvas.height / 2;
+}
+window.addEventListener('resize', resizeCanvas);
+
+function generateSparkImages() {
+    const colors = ["#00c6ff", "#0072ff", "#00ff00", "#fff", "#ffff00", "#ff00ff", "#00ffff"];
+    for (let i = 0; i < 10; i++) {
+        let c = document.createElement('canvas');
+        c.width = 16; c.height = 16;
+        let x = c.getContext('2d');
+        x.beginPath();
+        x.arc(8, 8, 8, 0, Math.PI * 2);
+        x.fillStyle = colors[i % colors.length];
+        x.fill();
+        sparkPics.push(c);
+    }
+}
+
+var audioCtx;
+function initAudio() {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+}
+function playExplosionSound() {
+    if (!audioCtx || showPage3Triggered) return;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(100 + Math.random()*50, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.3);
+}
+
+function rasterizePoint(x,y,z){
+    var p,d;
+    x-=playerX; y-=playerY; z-=playerZ;
+    p=Math.atan2(x,z); d=Math.sqrt(x*x+z*z);
+    x=Math.sin(p-yaw)*d; z=Math.cos(p-yaw)*d;
+    p=Math.atan2(y,z); d=Math.sqrt(y*y+z*z);
+    y=Math.sin(p-pitch)*d; z=Math.cos(p-pitch)*d;
+    var rx1=-1000,ry1=1,rx2=1000,ry2=1,rx3=0,ry3=0,rx4=x,ry4=z,uc=(ry4-ry3)*(rx2-rx1)-(rx4-rx3)*(ry2-ry1);
+    if(!uc) return {x:0,y:0,d:-1};
+    var ua=((rx4-rx3)*(ry1-ry3)-(ry4-ry3)*(rx1-rx3))/uc;
+    var ub=((rx2-rx1)*(ry1-ry3)-(ry2-ry1)*(rx1-rx3))/uc;
+    if(!z)z=.000000001;
+    if(ua>0&&ua<1&&ub>0&&ub<1){
+        return { x:cx+(rx1+ua*(rx2-rx1))*scale, y:cy+y/z*scale, d:Math.sqrt(x*x+y*y+z*z) };
+    }else{
+        return { x:cx+(rx1+ua*(rx2-rx1))*scale, y:cy+y/z*scale, d:-1 };
+    }
+}
+
+function spawnSeed(){
+    seed=new Object();
+    seed.x=-50+Math.random()*100;
+    seed.y=25;
+    seed.z=-50+Math.random()*100;
+    seed.vx=.1-Math.random()*.2;
+    seed.vy=-1.5;
+    seed.vz=.1-Math.random()*.2;
+    seed.born=frames;
+    seeds.push(seed);
+}
+
+function splode(x,y,z){
+    if(showPage2Triggered) return; 
+    playExplosionSound();
+    t=5+parseInt(Math.random()*80);
+    sparkV=1+Math.random()*2;
+    type=parseInt(Math.random()*3);
+    var pic1, pic2, pic3;
+    switch(type){
+        case 0: pic1=parseInt(Math.random()*10); break;
+        case 1: pic1=parseInt(Math.random()*10); do{ pic2=parseInt(Math.random()*10); }while(pic2==pic1); break;
+        case 2: pic1=parseInt(Math.random()*10); do{ pic2=parseInt(Math.random()*10); }while(pic2==pic1); do{ pic3=parseInt(Math.random()*10); }while(pic3==pic1 || pic3==pic2); break;
+    }
+    for(m=1;m<t;++m){
+        spark=new Object();
+        spark.x=x; spark.y=y; spark.z=z;
+        p1=pi*2*Math.random(); p2=pi*Math.random();
+        v=sparkV*(1+Math.random()/6)
+        spark.vx=Math.sin(p1)*Math.sin(p2)*v;
+        spark.vz=Math.cos(p1)*Math.sin(p2)*v;
+        spark.vy=Math.cos(p2)*v;
+        switch(type){
+            case 0: spark.img=sparkPics[pic1]; break;
+            case 1: spark.img=sparkPics[parseInt(Math.random()*2)?pic1:pic2]; break;
+            case 2: switch(parseInt(Math.random()*3)){ case 0: spark.img=sparkPics[pic1]; break; case 1: spark.img=sparkPics[pic2]; break; case 2: spark.img=sparkPics[pic3]; break; } break;
+        }
+        spark.radius=15+Math.random()*25;
+        spark.alpha=1;
+        spark.trail=[];
+        sparks.push(spark);
+    }
+}
+
+function doLogic(){
+    if(showPage2Triggered) return;
+    if(seedTimer<frames){
+        seedTimer=frames+seedInterval*Math.random()*10;
+        spawnSeed();
+    }
+    for(i=0;i<seeds.length;++i){
+        seeds[i].vy+=gravity;
+        seeds[i].x+=seeds[i].vx;
+        seeds[i].y+=seeds[i].vy;
+        seeds[i].z+=seeds[i].vz;
+        if(frames-seeds[i].born>seedLife){
+            splode(seeds[i].x,seeds[i].y,seeds[i].z);
+            seeds.splice(i,1);
+        }
+    }
+    for(i=0;i<sparks.length;++i){
+        if(sparks[i].alpha>0 && sparks[i].radius>3){
+            sparks[i].alpha-=.015;
+            sparks[i].radius/=1.03;
+            sparks[i].vy+=gravity;
+            point=new Object();
+            point.x=sparks[i].x; point.y=sparks[i].y; point.z=sparks[i].z;
+            if(sparks[i].trail.length){
+                x=sparks[i].trail[sparks[i].trail.length-1].x;
+                y=sparks[i].trail[sparks[i].trail.length-1].y;
+                z=sparks[i].trail[sparks[i].trail.length-1].z;
+                d=((point.x-x)*(point.x-x)+(point.y-y)*(point.y-y)+(point.z-z)*(point.z-z));
+                if(d>4){ sparks[i].trail.push(point); }
+            }else{ sparks[i].trail.push(point); }
+            if(sparks[i].trail.length>3)sparks[i].trail.splice(0,1);
+            sparks[i].x+=sparks[i].vx;
+            sparks[i].y+=sparks[i].vy;
+            sparks[i].z+=sparks[i].vz;
+            sparks[i].vx/=1.08;
+            sparks[i].vy/=1.08;
+            sparks[i].vz/=1.08;
+        }else{ sparks.splice(i,1); }
+    }
+    p=Math.atan2(playerX,playerZ);
+    d=Math.sqrt(playerX*playerX+playerZ*playerZ);
+    d+=Math.sin(frames/80)/1.25;
+    t=Math.sin(frames/200)/40;
+    playerX=Math.sin(p+t)*d;
+    playerZ=Math.cos(p+t)*d;
+    yaw=pi+p+t;
+}
+
+function draw(){
+    if(showPage2Triggered) return;
+    ctx.clearRect(0,0,cx*2,cy*2);
+    ctx.fillStyle="#ff8";
+    for(i=-100;i<100;i+=6){
+        for(j=-100;j<100;j+=8){
+            x=i;z=j;y=25;
+            point=rasterizePoint(x,y,z);
+            if(point.d!=-1){
+                size=150/(1+point.d);
+                d = Math.sqrt(x * x + z * z);
+                a = 0.75 - Math.pow(d / 100, 6) * 0.75;
+                if(a>0){ ctx.globalAlpha = a; ctx.fillRect(point.x-size/2,point.y-size/2,size,size); }
+            }
+        }
+    }
+    ctx.globalAlpha=1;
+    for(i=0;i<seeds.length;++i){
+        point=rasterizePoint(seeds[i].x,seeds[i].y,seeds[i].z);
+        if(point.d!=-1){
+            size=120/(1+point.d);
+            ctx.fillRect(point.x-size/2,point.y-size/2,size,size);
+        }
+    }
+    point1=new Object();
+    for(i=0;i<sparks.length;++i){
+        point=rasterizePoint(sparks[i].x,sparks[i].y,sparks[i].z);
+        if(point.d!=-1){
+            size=sparks[i].radius*120/(1+point.d);
+            if(sparks[i].alpha<0)sparks[i].alpha=0;
+            if(sparks[i].trail.length){
+                point1.x=point.x; point1.y=point.y;
+                ctx.strokeStyle = "#fff"; 
+                for(j=sparks[i].trail.length-1;j>=0;--j){
+                    point2=rasterizePoint(sparks[i].trail[j].x,sparks[i].trail[j].y,sparks[i].trail[j].z);
+                    if(point2.d!=-1){
+                        ctx.globalAlpha=j/sparks[i].trail.length*sparks[i].alpha/2;
+                        ctx.beginPath();
+                        ctx.moveTo(point1.x,point1.y);
+                        ctx.lineWidth=1+sparks[i].radius*5/(sparks[i].trail.length-j)/(1+point2.d);
+                        ctx.lineTo(point2.x,point2.y);
+                        ctx.stroke();
+                        point1.x=point2.x; point1.y=point2.y;
+                    }
+                }
+            }
+            ctx.globalAlpha=sparks[i].alpha;
+            ctx.drawImage(sparks[i].img,point.x-size/2,point.y-size/2,size,size);
+        }
+    }
+}
+
+function frame(){
+    if(frames>100000){ seedTimer=0; frames=0; }
+    frames++;
+    draw();
+    doLogic();
+    requestAnimationFrame(frame);
+}
+
+initVars();
+frame();
+
+/**
+ * 第二部分：高清像素文字特效
+ */
+const textCanvas = document.getElementById('textCanvas');
+const textCtx = textCanvas.getContext('2d');
+let textParticles = [];
+let showText = false;
+
+function resizeTextCanvas() {
+    textCanvas.width = window.innerWidth;
+    textCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeTextCanvas);
+resizeTextCanvas();
+
+class TextParticle {
+    constructor(x, y, baseHue) {
+        this.x = x;
+        this.y = y;
+        this.baseHue = baseHue;
+        this.life = 2000;
+        this.size = 2.5;
+        this.vx = (Math.random() - 0.5) * 0.3;
+        this.vy = (Math.random() - 0.5) * 0.3;
+    }
+    update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life--;
+        const hue = (Date.now() / 15 + this.baseHue) % 360;
+        this.color = `hsl(${hue}, 100%, 65%)`;
+    }
+    draw(ctx) {
+        if (this.life <= 0) return;
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = 1;
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+        if (Math.random() > 0.7) {
+            ctx.globalAlpha = 0.2;
+            ctx.fillRect(this.x - this.vx*3, this.y - this.vy*3, this.size, this.size);
+        }
+    }
+}
+
+function createTextShape(text, centerX, centerY, fontSize) {
+    const tempC = document.createElement('canvas');
+    const tempCtx = tempC.getContext('2d');
+    tempC.width = 800;
+    tempC.height = 400;
+    tempCtx.font = `bold ${fontSize}px "Microsoft YaHei", sans-serif`;
+    tempCtx.textAlign = 'center';
+    tempCtx.textBaseline = 'middle';
+    tempCtx.fillStyle = '#FFF';
+    const lines = text.split('\n');
+    const lineHeight = fontSize * 1.4;
+    const totalHeight = lines.length * lineHeight;
+    const startYOffset = (400 - totalHeight) / 2 + fontSize/2;
+    lines.forEach((line, i) => {
+        tempCtx.fillText(line, 400, startYOffset + i * lineHeight);
+    });
+    const imageData = tempCtx.getImageData(0, 0, 800, 400);
+    const data = imageData.data;
+    const step = 3;
+    for (let y = 0; y < 400; y += step) {
+        for (let x = 0; x < 800; x += step) {
+            const index = (y * 800 + x) * 4;
+            if (data[index + 3] > 128) {
+                const screenX = centerX + (x - 400);
+                const screenY = centerY + (y - 200);
+                const lineIndex = Math.floor(y / (lineHeight));
+                const baseHue = lineIndex === 0 ? 190 : 280;
+                textParticles.push(new TextParticle(screenX, screenY, baseHue));
+            }
+        }
+    }
+}
+
+function createHeartShape(cx, cy) {
+    const points = 200;
+    for (let i = 0; i < points; i++) {
+        const t = (i / points) * Math.PI * 2;
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+        const scale = 3.5;
+        const hx = cx + x * scale - 50;
+        const hy = cy + y * scale;
+        const hx2 = cx + x * scale + 50;
+        textParticles.push(new TextParticle(hx, hy, 300));
+        textParticles.push(new TextParticle(hx2, hy, 300));
+    }
+}
+
+function drawCustomText() {
+    if (showPage2Triggered) {
+        textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+        return;
+    }
+    if (!showText) {
+        if (frames > 200) { 
+            showText = true;
+            createTextShape("韩晓春\nJava全栈开发", textCanvas.width/2, textCanvas.height/2 - 50, 60);
+            setTimeout(() => {
+                if(!showPage2Triggered) createHeartShape(textCanvas.width/2, textCanvas.height/2 + 100);
+            }, 800);
+        }
+        requestAnimationFrame(drawCustomText);
+        return;
+    }
+    textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+    textCtx.globalCompositeOperation = 'lighter';
+    for (let i = textParticles.length - 1; i >= 0; i--) {
+        const p = textParticles[i];
+        p.update();
+        p.draw(textCtx);
+        if (p.life <= 0) textParticles.splice(i, 1);
+    }
+    requestAnimationFrame(drawCustomText);
+}
+
+drawCustomText();
+
+/**
+ * 第五部分：代码雨爱心逻辑
+ */
+const heartCanvas = document.getElementById('heartCanvas');
+const heartCtx = heartCanvas.getContext('2d');
+let heartx, hearty;
+const side = 11;
+const heartcolor = "#00ff00";
+
+function resizeHeartCanvas() {
+    heartCanvas.width = window.innerWidth;
+    heartCanvas.height = window.innerHeight;
+    heartx = heartCanvas.width / 2;
+    hearty = heartCanvas.height / 2;
+}
+window.addEventListener('resize', resizeHeartCanvas);
+
+function random() { return Math.random(); }
+function sin(t) { return Math.sin(t); }
+function cos(t) { return Math.cos(t); }
+function log(t) { return Math.log(t); }
+function pi() { return Math.PI; }
+function abs(t) { return Math.abs(t); }
+function floor(t) { return Math.floor(t); }
+
+function heartFunction(t, shrinkRatio = side) {
+    let x = 16 * (sin(t) ** 3);
+    let y = -(13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t));
+    x *= shrinkRatio;
+    y *= shrinkRatio;
+    x += heartx;
+    y += hearty;
+    return { x: floor(x), y: floor(y) };
+}
+
+function scatterInside(x, y, beta = 0.15) {
+    let ratioX = -beta * log(random());
+    let ratioY = -beta * log(random());
+    let dx = ratioX * (x - heartx);
+    let dy = ratioY * (y - hearty);
+    return { x: x - dx, y: y - dy };
+}
+
+function shrink(x, y, ratio) {
+    let force = -1 / (((x - heartx) ** 2 + (y - hearty) ** 2) ** 0.6);
+    let dx = ratio * force * (x - heartx);
+    let dy = ratio * force * (y - hearty);
+    return { x: x - dx, y: y - dy };
+}
+
+function curve(p) {
+    return 2 * (2 * sin(4 * p)) / (2 * pi());
+}
+
+function calcPosition(x, y, ratio) {
+    let force = 1 / (((x - heartx) ** 2 + (y - hearty) ** 2) ** 0.520);
+    let dx = ratio * force * (x - heartx) + (floor(random() * 3) - 1);
+    let dy = ratio * force * (y - hearty) + (floor(random() * 3) - 1);
+    return { x: x - dx, y: y - dy };
+}
+
+class Heart {
+    constructor(generateFrame = 20) {
+        this._points = [];
+        this._edgeDiffusionPoints = [];
+        this._centerDiffusionPoints = [];
+        this.allPoints = {};
+        this.generateFrame = generateFrame;
+        this.build(2000);
+        for (let frame = 0; frame < generateFrame; frame++) {
+            this.calc(frame);
+        }
+    }
+
+    build(number) {
+        for (let i = 0; i < number; i++) {
+            let t = random() * 2 * pi();
+            let pos = heartFunction(t);
+            this._points.push(pos);
+        }
+        this._points.forEach(p => {
+            for (let i = 0; i < 3; i++) {
+                let newPos = scatterInside(p.x, p.y, 0.05);
+                this._edgeDiffusionPoints.push({x: floor(newPos.x), y: floor(newPos.y)});
+            }
+        });
+        for (let i = 0; i < 4000; i++) {
+            let p = this._points[floor(random() * this._points.length)];
+            let newPos = scatterInside(p.x, p.y, 0.17);
+            this._centerDiffusionPoints.push({x: floor(newPos.x), y: floor(newPos.y)});
+        }
+    }
+
+    calc(generateFrame) {
+        let ratio = 10 * curve(generateFrame / 10 * pi());
+        let haloRadius = floor(4 + 6 * (1 + curve(generateFrame / 10 * pi())));
+        let haloNumber = floor(3000 + 4000 * abs(curve(generateFrame / 10 * pi()) ** 2));
+        let allPoints = [];
+        let heartHaloPoint = new Set();
+
+        for (let i = 0; i < haloNumber; i++) {
+            let t = random() * 2 * pi();
+            let pos = heartFunction(t, 11.6);
+            pos = shrink(pos.x, pos.y, haloRadius);
+            let key = `${pos.x},${pos.y}`;
+            
+            if (!heartHaloPoint.has(key)) {
+                heartHaloPoint.add(key);
+                pos.x += floor(random() * 29) - 14;
+                pos.y += floor(random() * 29) - 14;
+                let size = random() > 0.5 ? 2 : 1;
+                allPoints.push({x: pos.x, y: pos.y, size: size});
+            }
+        }
+
+        this._points.forEach(p => {
+            let newPos = calcPosition(p.x, p.y, ratio);
+            let size = floor(random() * 3) + 1;
+            allPoints.push({x: newPos.x, y: newPos.y, size: size});
+        });
+
+        this._edgeDiffusionPoints.forEach(p => {
+            let newPos = calcPosition(p.x, p.y, ratio);
+            let size = floor(random() * 2) + 1;
+            allPoints.push({x: newPos.x, y: newPos.y, size: size});
+        });
+
+        this._centerDiffusionPoints.forEach(p => {
+            let newPos = calcPosition(p.x, p.y, ratio);
+            let size = floor(random() * 2) + 1;
+            allPoints.push({x: newPos.x, y: newPos.y, size: size});
+        });
+
+        this.allPoints[generateFrame] = allPoints;
+    }
+
+    render(frame) {
+        let points = this.allPoints[frame % this.generateFrame];
+        heartCtx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
+        heartCtx.fillStyle = heartcolor;
+        for (let p of points) {
+            heartCtx.fillRect(p.x, p.y, p.size, p.size);
+        }
+    }
+}
+
+let heartObj = null;
+function startHeartAnimation() {
+    resizeHeartCanvas();
+    heartObj = new Heart(20);
+    let frame = 0;
+    function loop() {
+        if(!showPage5Triggered) return;
+        heartObj.render(frame);
+        frame++;
+        setTimeout(() => {
+            requestAnimationFrame(loop);
+        }, 100);
+    }
+    loop();
+}
+
+</script>
+</body>
+</html>
